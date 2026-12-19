@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Records | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h2>Student Records</h2>
+            <p class="subtitle">Showing {{ students|length }} student(s)</p>
+        </div>
+        <div class="btn-row">
+            <a class="btn" href="{{ url_for('add_student') }}">+ Add New Student</a>
+            <a class="btn btn-green" href="{{ url_for('attendance') }}">Mark Attendance</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('students') }}" class="filter-bar">
+        <div class="filter-item">
+            <label for="search">Quick Search</label>
+            <input type="text" id="search"
+                   placeholder="Search by name, ID, mobile..."
+                   onkeyup="searchStudent()">
+        </div>
+
+        <div class="filter-item">
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch">
+                <option value="">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filter</button>
+        <a href="{{ url_for('students') }}" class="btn btn-secondary">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Branch</th>
+                    <th>Year</th>
+                    <th>Student ID</th>
+                    <th>Mobile</th>
+                    <th>Father Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.id }}</td>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.branch }}</td>
+                    <td>{{ s.year }}</td>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.mobile or '-' }}</td>
+                    <td>{{ s.father_name or '-' }}</td>
+                    <td>{{ s.email or '-' }}</td>
+                    <td>
+                        <div class="btn-row" style="justify-content: center;">
+                            <a class="btn btn-green btn-sm"
+                               href="{{ url_for('edit_student', id=s.id) }}">
+                                Edit
+                            </a>
+                            <form action="{{ url_for('delete_student', id=s.id) }}"
+                                  method="POST"
+                                  style="display:inline;"
+                                  data-name="{{ s.name }}"
+                                  onsubmit="return confirm('Delete ' + this.dataset.name + '?');">
+                                <button class="btn btn-red btn-sm" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        No students found for the selected filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+<script>
+function searchStudent() {
+    const input = document.getElementById("search").value.toLowerCase();
+    const rows = document.querySelectorAll("#studentTable tbody tr");
+
+    rows.forEach(row => {
+        if (row.querySelector(".empty-state")) return;
+        row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+    });
+}
+</script>
+
+</body>
+</html>

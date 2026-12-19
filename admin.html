@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Authentication | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="card-panel auth-wrapper" style="text-align: center;">
+        <img class="auth-logo"
+             src="{{ url_for('static', filename='face-id.png') }}"
+             alt="Admin Authentication">
+
+        <h2>Admin Portal</h2>
+        <p class="subtitle" style="margin-bottom: 22px;">
+            Authenticate to manage student records and daily attendance.
+        </p>
+
+        {% if session.get('admin_id') %}
+            <p style="margin-bottom: 18px;">
+                Signed in as <strong>{{ session.get('admin_user') }}</strong>.
+            </p>
+            <div class="btn-row" style="justify-content: center;">
+                <a href="{{ url_for('attendance_records') }}" class="btn">Go to Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-red">Logout</a>
+            </div>
+        {% else %}
+            <div class="btn-row" style="justify-content: center;">
+                <a href="{{ url_for('login') }}" class="btn">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-secondary">Register Admin</a>
+            </div>
+        {% endif %}
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

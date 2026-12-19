@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Attendance Tracker | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <section class="hero-card">
+        <div>
+            <h1>Digital Attendance Tracker</h1>
+            <p class="subtitle">Welcome to Ambition Institute of Technology &mdash; manage student records, daily attendance, and analytics in one place.</p>
+            <div class="btn-row" style="margin-top: 16px;">
+                {% if session.get('admin_id') %}
+                    <a href="{{ url_for('attendance') }}" class="btn">Mark Today's Attendance</a>
+                    <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Open Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn">Admin Login</a>
+                    <a href="{{ url_for('admin') }}" class="btn btn-secondary">Admin Portal</a>
+                {% endif %}
+            </div>
+        </div>
+        <img src="{{ url_for('static', filename='Colorful Gear, Sun, Pen, and Book Emblem.png') }}"
+             alt="AIT Logo">
+    </section>
+
+    <section class="grid-cards">
+        <a href="{{ url_for('admin') }}" class="action-card">
+            <div>
+                <h3>Admin Portal</h3>
+                <p>Sign in with your admin credentials or create a new admin account.</p>
+            </div>
+            <span class="action-tag">Authentication</span>
+        </a>
+
+        <a href="{{ url_for('add_student') }}" class="action-card">
+            <div>
+                <h3>Add New Student</h3>
+                <p>Register a student with branch, year, ID, contact details, and email.</p>
+            </div>
+            <span class="action-tag">Registration</span>
+        </a>
+
+        <a href="{{ url_for('students') }}" class="action-card">
+            <div>
+                <h3>View Student Details</h3>
+                <p>Search, filter by branch/year, edit, or delete student records.</p>
+            </div>
+            <span class="action-tag">Directory</span>
+        </a>
+
+        <a href="{{ url_for('attendance') }}" class="action-card">
+            <div>
+                <h3>Manage Attendance</h3>
+                <p>Mark Present or Absent for any date, branch, and academic year.</p>
+            </div>
+            <span class="action-tag">Daily Entry</span>
+        </a>
+
+        <a href="{{ url_for('attendance_records') }}" class="action-card">
+            <div>
+                <h3>Attendance Dashboard</h3>
+                <p>View daily present/absent totals, attendance rate, and export CSV.</p>
+            </div>
+            <span class="action-tag">Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('student_attendance') }}" class="action-card">
+            <div>
+                <h3>Student-wise Report</h3>
+                <p>Track each student's percentage and spot students below 75%.</p>
+            </div>
+            <span class="action-tag">Reports</span>
+        </a>
+
+        <a href="{{ url_for('attendance_charts') }}" class="action-card">
+            <div>
+                <h3>Attendance Charts</h3>
+                <p>Visual present vs. absent breakdown and monthly bar comparisons.</p>
+            </div>
+            <span class="action-tag">Analytics</span>
+        </a>
+    </section>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

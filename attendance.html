@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h2>Student Attendance</h2>
+            <p class="subtitle">Marking attendance for <strong>{{ attendance_date }}</strong></p>
+        </div>
+        <div class="btn-row">
+            <a href="{{ url_for('attendance_records', date=attendance_date, branch=selected_branch, year=selected_year) }}"
+               class="btn btn-secondary">View Dashboard</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('attendance') }}" class="filter-bar">
+        <div class="filter-item">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="{{ attendance_date }}" required>
+        </div>
+
+        <div class="filter-item">
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch">
+                <option value="">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Load Class</button>
+        <a href="{{ url_for('attendance') }}" class="btn btn-secondary">Today</a>
+    </form>
+
+    <form method="POST" action="{{ url_for('attendance') }}">
+        <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+        <input type="hidden" name="branch" value="{{ selected_branch }}">
+        <input type="hidden" name="year" value="{{ selected_year }}">
+
+        {% if students %}
+        <div class="btn-row" style="margin-bottom: 14px;">
+            <button type="button" class="btn btn-green btn-sm" onclick="markAll('Present')">
+                Mark All Present
+            </button>
+            <button type="button" class="btn btn-red btn-sm" onclick="markAll('Absent')">
+                Mark All Absent
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="markAll('')">
+                Clear All
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Branch</th>
+                        <th>Year</th>
+                        <th>Student ID</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>{{ s.id }}</td>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.branch }}</td>
+                        <td>{{ s.year }}</td>
+                        <td>{{ s.student_id }}</td>
+                        <td>
+                            <select name="status_{{ s.id }}" class="status-select">
+                                <option value="">Not Marked</option>
+                                <option value="Present" {% if s.status == 'Present' %}selected{% endif %}>
+                                    Present
+                                </option>
+                                <option value="Absent" {% if s.status == 'Absent' %}selected{% endif %}>
+                                    Absent
+                                </option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No students found for the selected filter.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if students %}
+        <div class="btn-row" style="margin-top: 18px;">
+            <button type="submit" class="btn">Save Attendance</button>
+            <a href="{{ url_for('students') }}" class="btn btn-secondary">Back to Students</a>
+        </div>
+        {% endif %}
+    </form>
+</main>
+
+{% include 'footer.html' %}
+
+<script>
+function markAll(value) {
+    document.querySelectorAll(".status-select").forEach(select => {
+        select.value = value;
+    });
+}
+</script>
+
+</body>
+</html>

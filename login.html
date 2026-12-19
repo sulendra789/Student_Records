@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="card-panel auth-wrapper">
+        <img class="auth-logo"
+             src="{{ url_for('static', filename='face-id.png') }}"
+             alt="Admin Login">
+
+        <h2 style="text-align: center; margin-bottom: 6px;">Admin Login</h2>
+        <p class="subtitle" style="text-align: center; margin-bottom: 20px;">
+            Sign in with your username or email.
+        </p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username"
+                       value="{{ username }}" placeholder="admin or admin@ait.edu" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 6px;">Login</button>
+        </form>
+
+        <p class="subtitle" style="text-align: center; margin-top: 16px;">
+            Default setup login: <strong>admin</strong> / <strong>admin123</strong><br>
+            Need a new account? <a href="{{ url_for('register') }}">Register Admin</a>
+        </p>
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

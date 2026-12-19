@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Charts | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h2>Monthly Attendance Analytics</h2>
+            <p class="subtitle">Present vs. Absent summary for {{ current_year }}</p>
+        </div>
+        <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <form method="GET" action="{{ url_for('attendance_charts') }}" class="filter-bar">
+        <div class="filter-item">
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch">
+                <option value="">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Filter</button>
+        <a href="{{ url_for('attendance_charts') }}" class="btn btn-secondary">Reset</a>
+    </form>
+
+    {% if labels %}
+        <div id="chart-data"
+             data-labels='{{ labels | tojson }}'
+             data-present='{{ present | tojson }}'
+             data-absent='{{ absent | tojson }}'></div>
+
+        <div class="chart-box">
+            <h3 style="margin-bottom: 14px;">Present vs Absent</h3>
+            <div style="max-width: 380px; margin: 0 auto;">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h3 style="margin-bottom: 14px;">Monthly Attendance Comparison</h3>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    {% else %}
+        <div class="card-panel empty-state">
+            No attendance records found for {{ current_year }} with the selected filters yet.
+        </div>
+    {% endif %}
+</main>
+
+{% include 'footer.html' %}
+
+<script>
+const chartDataEl = document.getElementById("chart-data");
+if (chartDataEl) {
+    const labels = JSON.parse(chartDataEl.dataset.labels || "[]");
+    const present = JSON.parse(chartDataEl.dataset.present || "[]");
+    const absent = JSON.parse(chartDataEl.dataset.absent || "[]");
+
+    new Chart(document.getElementById("attendanceChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Present", "Absent"],
+            datasets: [{
+                data: [
+                    present.reduce((a, b) => a + b, 0),
+                    absent.reduce((a, b) => a + b, 0)
+                ],
+                backgroundColor: ["#16a34a", "#dc2626"]
+            }]
+        }
+    });
+
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Present",
+                    data: present,
+                    backgroundColor: "#16a34a"
+                },
+                {
+                    label: "Absent",
+                    data: absent,
+                    backgroundColor: "#dc2626"
+                }
+            ]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Admin | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="card-panel auth-wrapper">
+        <h2 style="text-align: center; margin-bottom: 6px;">Create Admin Account</h2>
+        <p class="subtitle" style="text-align: center; margin-bottom: 20px;">
+            Register a new administrator for the Attendance Tracker.
+        </p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       value="{{ username }}" placeholder="Choose username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email"
+                       value="{{ email }}" placeholder="name@ait.edu" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="At least 6 characters" minlength="6" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password"
+                       placeholder="Re-enter password" minlength="6" required>
+            </div>
+
+            <button type="submit" class="btn btn-green" style="width: 100%; margin-top: 6px;">
+                Create Account
+            </button>
+        </form>
+
+        <p class="subtitle" style="text-align: center; margin-top: 16px;">
+            Already have an account? <a href="{{ url_for('login') }}">Back to Login</a>
+        </p>
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

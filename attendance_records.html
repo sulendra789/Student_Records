@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Dashboard | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h2>Student Attendance Dashboard</h2>
+            <p class="subtitle">Daily attendance summary for <strong>{{ selected_date }}</strong></p>
+        </div>
+        <div class="btn-row">
+            <a href="{{ url_for('attendance', date=selected_date, branch=selected_branch, year=selected_year) }}"
+               class="btn">Mark Attendance</a>
+            <a href="{{ url_for('export_attendance', type='daily', date=selected_date, branch=selected_branch, year=selected_year) }}"
+               class="btn btn-green">Export CSV</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('attendance_records') }}" class="filter-bar">
+        <div class="filter-item">
+            <label for="date">Select Date</label>
+            <input type="date" id="date" name="date" value="{{ selected_date }}" required>
+        </div>
+
+        <div class="filter-item">
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch">
+                <option value="">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn">Search</button>
+        <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Today</a>
+    </form>
+
+    <div class="dashboard">
+        <div class="stat-card">
+            <h1>{{ total_students }}</h1>
+            <p>Total Students</p>
+        </div>
+
+        <div class="stat-card green">
+            <h1>{{ present }}</h1>
+            <p>Present Students</p>
+        </div>
+
+        <div class="stat-card red">
+            <h1>{{ absent }}</h1>
+            <p>Absent Students</p>
+        </div>
+
+        <div class="stat-card purple">
+            <h1>{{ percentage }}%</h1>
+            <p>Attendance Rate</p>
+        </div>
+    </div>
+
+    <div class="page-header" style="margin-top: 24px;">
+        <h3>Attendance Records</h3>
+        <div class="btn-row">
+            <a href="{{ url_for('student_attendance', branch=selected_branch, year=selected_year) }}"
+               class="btn btn-secondary btn-sm">Student-wise Report</a>
+            <a href="{{ url_for('attendance_charts', branch=selected_branch, year=selected_year) }}"
+               class="btn btn-secondary btn-sm">View Charts</a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Branch</th>
+                    <th>Year</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.student_id }}</td>
+                    <td>{{ r.branch }}</td>
+                    <td>{{ r.year }}</td>
+                    <td>{{ r.attendance_date }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-present' if r.status == 'Present' else 'badge-absent' }}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No attendance records found for {{ selected_date }}.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

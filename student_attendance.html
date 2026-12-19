@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Report | AIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h2>Student-wise Attendance Report</h2>
+            <p class="subtitle">Minimum recommended attendance threshold is 75%</p>
+        </div>
+        <div class="btn-row">
+            <a href="{{ url_for('export_attendance', type='summary', branch=selected_branch, year=selected_year, below_75='1' if below_75 else '') }}"
+               class="btn btn-green">Export CSV</a>
+            <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('student_attendance') }}" class="filter-bar">
+        <div class="filter-item">
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch">
+                <option value="">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-item" style="flex-direction: row; align-items: center; gap: 8px; padding-bottom: 8px;">
+            <input type="checkbox" id="below_75" name="below_75" value="1"
+                   {% if below_75 %}checked{% endif %}>
+            <label for="below_75" style="margin: 0; cursor: pointer;">Below 75% Only</label>
+        </div>
+
+        <button type="submit" class="btn">Apply Filter</button>
+        <a href="{{ url_for('student_attendance') }}" class="btn btn-secondary">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Branch</th>
+                    <th>Year</th>
+                    <th>Total Days</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.branch }}</td>
+                    <td>{{ s.year }}</td>
+                    <td>{{ s.total_days }}</td>
+                    <td>{{ s.present_days }}</td>
+                    <td>{{ s.absent_days }}</td>
+                    <td class="{{ 'good' if s.percentage >= 75 else 'low' }}">
+                        {{ s.percentage }}%
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No student attendance records match this filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

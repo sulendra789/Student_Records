@@ -1,0 +1,40 @@
+<header class="navbar">
+    <a href="{{ url_for('home') }}" class="nav-brand">
+        <img src="{{ url_for('static', filename='Colorful Gear, Sun, Pen, and Book Emblem.png') }}"
+             alt="Ambition Institute of Technology">
+        <div class="nav-brand-text">
+            <span class="nav-brand-title">Digital Attendance Tracker</span>
+            <span class="nav-brand-sub">Ambition Institute of Technology</span>
+        </div>
+    </a>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Home</a>
+
+        {% if session.get('admin_id') %}
+            <a href="{{ url_for('add_student') }}" class="{{ 'active' if request.endpoint == 'add_student' else '' }}">Add New</a>
+            <a href="{{ url_for('students') }}" class="{{ 'active' if request.endpoint == 'students' else '' }}">Students</a>
+            <a href="{{ url_for('attendance') }}" class="{{ 'active' if request.endpoint == 'attendance' else '' }}">Mark Attendance</a>
+            <a href="{{ url_for('attendance_records') }}" class="{{ 'active' if request.endpoint == 'attendance_records' else '' }}">Dashboard</a>
+            <a href="{{ url_for('student_attendance') }}" class="{{ 'active' if request.endpoint == 'student_attendance' else '' }}">Report</a>
+            <a href="{{ url_for('attendance_charts') }}" class="{{ 'active' if request.endpoint == 'attendance_charts' else '' }}">Charts</a>
+            <span class="nav-user">{{ session.get('admin_user') }}</span>
+            <a href="{{ url_for('logout') }}" class="nav-logout">Logout</a>
+        {% else %}
+            <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' else '' }}">Admin</a>
+            <a href="{{ url_for('login') }}" class="{{ 'active' if request.endpoint == 'login' else '' }}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="container" style="margin-bottom: 0; margin-top: 18px;">
+            <div class="flash-list">
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+{% endwith %}
